@@ -55,7 +55,7 @@ app.MapGet("/genres", async (IGenresRepository genresRepository) =>
 app.MapGet("/genres/{id:int}", async (int id, IGenresRepository genresRepository) =>
 {
     var genres = await genresRepository.GetById(id);
-
+    
     if(genres == null)
     {
         return Results.NotFound();
@@ -70,5 +70,20 @@ app.MapPost("/genres", async (Genre genre, IGenresRepository genresRepository, I
     await outputCacheStore.EvictByTagAsync("genre-get", default);
     return TypedResults.Created($"/genres/{genre.Id}", genre);
 });
+
+app.MapPut("/genres/{id:int}", async (int id, Genre genre, IGenresRepository repository, IOutputCacheStore outputCacheStore) =>
+{
+    var exist = await repository.Exists(id);
+
+    if (!exist)
+    {
+        return Results.NotFound();
+    }
+
+    await repository.Update(genre);
+    await outputCacheStore.EvictByTagAsync("genre-get", default);
+    return Results.NoContent();
+});
+
 //Middleware Zone - END 
 app.Run();

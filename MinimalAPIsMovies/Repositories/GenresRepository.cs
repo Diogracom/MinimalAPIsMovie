@@ -30,6 +30,7 @@ namespace MinimalAPIsMovies.Repositories
             
         }
 
+
         public async Task<List<Genre>> GetAll()
         {
             using ( var connection = new SqlConnection(connectionString))
@@ -49,6 +50,29 @@ namespace MinimalAPIsMovies.Repositories
                 return query2;
             }
         }
+
+        public async Task<bool> Exists(int id)
+        {
+            using ( var connection = new SqlConnection(connectionString))
+            {
+                var exists = await connection.QuerySingleAsync<bool>(@"IF EXISTS (SELECT 1 FROM genres WHERE Id = @Id)
+                                                                   SELECT 1; 
+                                                                ELSE
+                                                                   SELECT 0;", new {id});
+                return exists;
+            }
+
+        }
+        public async Task Update(Genre genre)
+        {
+            using (var connection = new SqlConnection(connectionString))
+            {
+                var exists = connection.ExecuteAsync(@"UPDATE genres SET    
+                                                                Name = @Name
+                                                                WHERE Id = @Id", genre);               
+            }
+        }
+ 
     }
 }
  
